@@ -157,7 +157,7 @@ def extract_snap_lines(snapshot_row: dict | None) -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
-# Schema
+# DB basic Schema
 # --------------------------------------------------------------------------- #
 
 def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
@@ -219,7 +219,7 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Users
+# Users in the db schema
 # --------------------------------------------------------------------------- #
 
 def create_user(
@@ -306,7 +306,7 @@ def verify_user_credentials(
 
 
 # --------------------------------------------------------------------------- #
-# Audit log
+# Audit logs collection
 # --------------------------------------------------------------------------- #
 
 def log_audit_event(
@@ -347,9 +347,9 @@ def seed_default_users(db_path: str = DEFAULT_DB_PATH) -> None:
     before any shared deployment.
     """
     seed_accounts = [
-        ("eng_demo",   "SNAPLENS_ENG_PASS",   "E#g|N@*r0!", "engineer"),
-        ("rev_demo",   "SNAPLENS_REV_PASS",   "R@vI#w$1%",  "reviewer"),
-        ("admin_demo", "SNAPLENS_ADMIN_PASS", "@D!%$n2*",   "admin"),
+        ("engi_demo",   "SNAPLENS_ENG_PASS",   "E#g|N@*r0!", "engineer"),
+        ("revw_demo",   "SNAPLENS_REV_PASS",   "R@vI#w$1%",  "reviewer"),
+        ("sysadm_demo", "SNAPLENS_ADMIN_PASS", "@D!%$n2*",   "admin"),
     ]
     for username, env_var, fallback, role in seed_accounts:
         if get_user_by_username(username, db_path=db_path) is None:

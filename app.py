@@ -99,7 +99,7 @@ def _register_routes(app: Flask) -> None:
         host_filter = (request.args.get("host_label") or "").strip() or None
         selected_id_raw = request.args.get("snapshot_id")
 
-        snapshots = testdb.list_snapshots(host_label=host_filter, limit=50)
+        snapshots = testdb.list_snapshot(host_label=host_filter, limit=50)
         selected_snapshot = None
 
         if selected_id_raw and selected_id_raw.isdigit():
