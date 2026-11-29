@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% comment %} <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -31,5 +31,343 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <button type="submit">Sign Out</button>
   </form>
+</body>
+</html> {% endcomment %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Snaplens — {{ section }}</title>
+  <style>
+    :root {
+      --bg-page: #f4f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #eef4f8;
+      --text-primary: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-text: #ffffff;
+      --add-bg: #dcfce7;
+      --add-fg: #166534;
+      --mod-bg: #fef3c7;
+      --mod-fg: #92400e;
+      --rem-bg: #fee2e2;
+      --rem-fg: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      color: var(--text-primary);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    section, nav, .topbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    input[type="text"],
+    select {
+      padding: 6px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      margin-right: 8px;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: var(--accent-hover);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .flash-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px 0;
+    }
+
+    .flash-list li {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .diff-added {
+      background-color: var(--add-bg);
+      color: var(--add-fg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+
+    .diff-modified {
+      background-color: var(--mod-bg);
+      color: var(--mod-fg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+
+    .diff-removed {
+      background-color: var(--rem-bg);
+      color: var(--rem-fg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+
+    .diff-list {
+      list-style: none;
+      padding-left: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <h1>Snaplens — {{ section }}</h1>
+    <p>Signed in as: <strong>{{ user["username"] }}</strong> | Role: <strong>{{ user["role"] }}</strong></p>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit">Sign Out</button>
+    </form>
+  </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul>
+        {% for category, message in messages %}
+          <li><strong>{{ category|upper }}:</strong> {{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+      <li><a href="{{ url_for('engineer_capture') }}">Engineer Area (engineer/admin)</a></li>
+      <li><a href="{{ url_for('reviewer_queue') }}">Reviewer Area (reviewer/admin)</a></li>
+      <li><a href="{{ url_for('admin_users') }}">Admin Area (admin only)</a></li>
+    </ul>
+  </nav>
+
+  <form method="POST" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <button type="submit">Sign Out</button>
+  </form>
+
+  {% if user["role"] in ["engineer", "admin"] %}
+  <section>
+    <h2>Capture Configuration Snapshot</h2>
+    <form method="POST" action="{{ url_for('capture_snapshot_route') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <label>Host Label: <input type="text" name="host_label" value="{{ host_filter or '' }}" required /></label>
+      <label>Snapshot Tag: <input type="text" name="snapshot_tag" required /></label>
+      <label>Target Path: <input type="text" name="target_path" required /></label>
+      <button type="submit">Capture Snapshot</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if snapshots is defined %}
+  <section>
+    <h2>Captured Snapshot</h2>
+    <form method="GET" action="{{ url_for('dashboard') }}">
+      <label>Filter by Host: <input type="text" name="host_label" value="{{ host_filter or '' }}" /></label>
+      <button type="submit">Apply Filter</button>
+    </form>
+
+    {% if snapshots %}
+    <table border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Host</th>
+          <th>Tag</th>
+          <th>Target Path</th>
+          <th>Difference (+ / ~ / -)</th>
+          <th>Current review state</th>
+          <th>Diff</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for snap in snapshots %}
+        <tr>
+          <td>{{ snap["id"] }}</td>
+          <td>{{ snap["host_label"] }}</td>
+          <td>{{ snap["snapshot_tag"] }}</td>
+          <td>{{ snap["target_path"] }}</td>
+          <td>+{{ snap["added_count"] }} / ~{{ snap["modified_count"] }} / -{{ snap["removed_count"] }}</td>
+          <td>{{ snap["review_status"] }}</td>
+          <td><a href="{{ url_for('dashboard', snapshot_id=snap['id'], host_label=host_filter) }}">Inspect</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p>No snapshots found.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if selected_snapshot %}
+  <section>
+    <h2>Information about Snapshot #{{ selected_snapshot["id"] }} ({{ selected_snapshot["snapshot_tag"] }})</h2>
+    <p><strong>Host:</strong> {{ selected_snapshot["host_label"] }} | <strong>Status:</strong> {{ selected_snapshot["review_status"] }}</p>
+    <p><strong>SHA-256:</strong> {{ selected_diff["sha256"] if selected_diff else "" }}</p>
+
+    <h3>Added ({{ selected_diff["added"] | length if selected_diff else 0 }})</h3>
+    <ul>
+      {% for line in (selected_diff["added"] if selected_diff else []) %}
+        <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+
+    <h3>Modified ({{ selected_diff["modified"] | length if selected_diff else 0 }})</h3>
+    <ul>
+      {% for line in (selected_diff["modified"] if selected_diff else []) %}
+        <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+
+    <h3>Removed ({{ selected_diff["removed"] | length if selected_diff else 0 }})</h3>
+    <ul>
+      {% for line in (selected_diff["removed"] if selected_diff else []) %}
+        <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+
+    {% if user["role"] in ["reviewer", "admin"] %}
+    <h3>Review Snapshot</h3>
+    <form method="POST" action="{{ url_for('review_snapshot_route', snapshot_id=selected_snapshot['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <label>Current status:
+        <select name="review_status">
+          <option value="pending_review" {% if selected_snapshot["review_status"] == "pending_review" %}selected{% endif %}>pending_review</option>
+          <option value="approved" {% if selected_snapshot["review_status"] == "approved" %}selected{% endif %}>approved</option>
+          <option value="flagged" {% if selected_snapshot["review_status"] == "flagged" %}selected{% endif %}>flagged</option>
+          <option value="remediated" {% if selected_snapshot["review_status"] == "remediated" %}selected{% endif %}>remediated</option>
+        </select>
+      </label>
+      <label>Notes: <input type="text" name="review_notes" value="{{ selected_snapshot['review_notes'] or '' }}" /></label>
+      <button type="submit">Save Review State</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if audit_logs is defined %}
+  <section>
+    <h2>Logs Captured</h2>
+    <table border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Actor</th>
+          <th>Role</th>
+          <th>Action</th>
+          <th>Target</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in audit_logs %}
+        <tr>
+          <td>{{ entry["id"] }}</td>
+          <td>{{ entry["actor_username"] }}</td>
+          <td>{{ entry["actor_role"] }}</td>
+          <td>{{ entry["action"] }}</td>
+          <td>{{ entry["target_type"] }} #{{ entry["target_id"] }}</td>
+          <td>{{ entry["details"] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
 </body>
 </html>

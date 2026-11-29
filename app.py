@@ -82,44 +82,16 @@ def _register_routes(app: Flask) -> None:
             return redirect(url_for("auth.login"))
         return redirect(url_for("dashboard"))
 
-    @app.route("/dashboard")
-    @login_required
-    def dashboard():
-        return render_template(
-            "mydashboard.html",
-            user=g.user,
-            section="General Dashboard",
-        )
-
-    @app.route("/engineer/capture")
-    @roles_required("engineer", "admin")
-    def engineer_capture():
-        return render_template(
-            "mydashboard.html",
-            user=g.user,
-            section="Engineer Snapshot Capture Area",
-        )
-
-    @app.route("/reviewer/queue")
-    @roles_required("reviewer", "admin")
-    def reviewer_queue():
-        return render_template(
-            "mydashboard.html",
-            user=g.user,
-            section="Reviewer Drift Approval Area",
-        )
-
-    @app.route("/admin/users")
-    @roles_required("admin")
-    def admin_users():
-        return render_template(
-            "mydashboard.html",
-            user=g.user,
-            section="Admin User & Audit Control Area",
-        )
-# -------------------------------------------------------------------------
-# app routes for integrating user input forms, snapshot table & audit into it.
-# -----------------------------------------------------------------------
+#    @app.route("/dashboard")
+#    @login_required
+#    def dashboard():
+#        return render_template(
+#            "mydashboard.html",
+#            user=g.user,
+#            section="General Dashboard",
+#        )
+    
+# Update dashboard to pass the results of snapshots , selected snapshot, selected_diff, audit_logs and host_filter to mydashboard.html page
     @app.route("/dashboard")
     @login_required
     def dashboard():
@@ -159,6 +131,75 @@ def _register_routes(app: Flask) -> None:
             audit_logs=audit_logs,
             host_filter=host_filter or "",
         )
+    
+    @app.route("/engineer/capture")
+    @roles_required("engineer", "admin")
+    def engineer_capture():
+        return render_template(
+            "mydashboard.html",
+            user=g.user,
+            section="Engineer Snapshot Capture Area",
+        )
+
+    @app.route("/reviewer/queue")
+    @roles_required("reviewer", "admin")
+    def reviewer_queue():
+        return render_template(
+            "mydashboard.html",
+            user=g.user,
+            section="Reviewer Drift Approval Area",
+        )
+
+    @app.route("/admin/users")
+    @roles_required("admin")
+    def admin_users():
+        return render_template(
+            "mydashboard.html",
+            user=g.user,
+            section="Admin User & Audit Control Area",
+        )
+# -------------------------------------------------------------------------
+# app routes for integrating user input forms, snapshot table & audit into it.
+# -----------------------------------------------------------------------
+#    @app.route("/dashboard")
+#    @login_required
+#    def dashboard():
+#         #actor = g.user
+#         host_filter = (request.args.get("host_label") or "").strip() or None
+#         selected_id_raw = request.args.get("snapshot_id")
+
+#         snapshots = testdb.list_snapshots(host_label=host_filter, limit=50)
+#         selected_snapshot = None
+
+#         if selected_id_raw and selected_id_raw.isdigit():
+#             selected_snapshot = testdb.get_snapshot_by_id(int(selected_id_raw))
+#         elif snapshots:
+#             selected_snapshot = snapshots[0]
+
+#         selected_diff = _parse_diff_payload(
+#             selected_snapshot["diff_json"] if selected_snapshot else None
+#         )
+
+#         with testdb.get_connection() as conn:
+#             conn.row_factory = sqlite3.Row
+#             audit_logs = [
+#                 dict(r)
+#                 for r in conn.execute(
+#                     "SELECT * FROM audit_logs ORDER BY id DESC LIMIT 25"
+#                 ).fetchall()
+#             ]
+
+#         return render_template(
+#             "mydashboard.html",
+#             user=actor,
+#             actor=actor,
+#             section="General Dashboard",
+#             snapshots=snapshots,
+#             selected_snapshot=selected_snapshot,
+#             selected_diff=selected_diff,
+#             audit_logs=audit_logs,
+#             host_filter=host_filter or "",
+#         )
 
     @app.route("/snapshots/capture", methods=["POST"])
     @login_required
