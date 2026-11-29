@@ -40,7 +40,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Snaplens — {{ section }}</title>
-  <style>
+  <!--<style>
     :root {
       --bg-page: #f4f7f9;
       --bg-surface: #ffffff;
@@ -205,13 +205,167 @@
       list-style: none;
       padding-left: 0;
     }
+  </style>-->
+  <style>
+    :root {
+      --bg-page: #f7f4f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fbf9f6;
+      --bg-hover: #f3ece4;
+      --text-primary: #3b2618;
+      --text-muted: #6e5544;
+      --border-color: #e6ddd3;
+      --accent: #6b3e26;
+      --accent-hover: #522e1b;
+      --accent-text: #ffffff;
+      --add-bg: #dcfce7;
+      --add-fg: #166534;
+      --mod-bg: #fef3c7;
+      --mod-fg: #92400e;
+      --rem-bg: #fee2e2;
+      --rem-fg: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    h1, h2, h3 { margin-top: 0; color: var(--text-primary); }
+
+    a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+    section, nav, .topbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .logo-mark {
+      height: 48px;
+      width: auto;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    input[type="text"], select {
+      padding: 6px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      margin-right: 8px;
+    }
+
+    button {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background-color: var(--accent-hover); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+
+    th {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); }
+    tbody tr:hover { background-color: var(--bg-hover); }
+
+    .flash-list { list-style: none; padding: 0; margin: 0 0 18px 0; }
+
+    .flash-list li {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background-color: #fdf6ee;
+      border: 1px solid #e8cbb0;
+      color: #522e1b;
+    }
+
+    .diff-list { list-style: none; padding-left: 0; }
+
+    .diff-added {
+      background-color: var(--add-bg);
+      color: var(--add-fg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+
+    .diff-modified {
+      background-color: var(--mod-bg);
+      color: var(--mod-fg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+
+    .diff-removed {
+      background-color: var(--rem-bg);
+      color: var(--rem-fg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
   </style>
 </head>
 
 <body>
   <div class="topbar">
-    <h1>Snaplens — {{ section }}</h1>
+    <div class="brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Snaplens Logo" class="logo-mark" />
+      <div>
+        <h1>Snaplens — {{ section }}</h1>
+        <p>Signed in as: <strong>{{ user["username"] }}</strong> | Role: <strong>{{ user["role"] }}</strong></p>
+      </div>
+    </div>
     <p>Signed in as: <strong>{{ user["username"] }}</strong> | Role: <strong>{{ user["role"] }}</strong></p>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
     <form method="POST" action="{{ url_for('auth.logout') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <button type="submit">Sign Out</button>
@@ -219,7 +373,7 @@
   </div>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      <ul>
+      <ul class="flash-list">
         {% for category, message in messages %}
           <li><strong>{{ category|upper }}:</strong> {{ message }}</li>
         {% endfor %}
@@ -230,26 +384,26 @@
   <nav>
     <ul>
       <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
-      <li><a href="{{ url_for('engineer_capture') }}">Engineer Area (engineer/admin)</a></li>
-      <li><a href="{{ url_for('reviewer_queue') }}">Reviewer Area (reviewer/admin)</a></li>
-      <li><a href="{{ url_for('admin_users') }}">Admin Area (admin only)</a></li>
+      <li><a href="{{ url_for('engineer_capture') }}">Engineer Area</a></li>
+      <li><a href="{{ url_for('reviewer_queue') }}">Reviewer Area </a></li>
+      <li><a href="{{ url_for('admin_users') }}">Sys Admin Area (admin only)</a></li>
     </ul>
   </nav>
 
-  <form method="POST" action="{{ url_for('auth.logout') }}">
+  <!-- <form method="POST" action="{{ url_for('auth.logout') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <button type="submit">Sign Out</button>
-  </form>
+  </form> -->
 
   {% if user["role"] in ["engineer", "admin"] %}
   <section>
-    <h2>Capture Configuration Snapshot</h2>
+    <h2>Capture Snapshots of the Host</h2>
     <form method="POST" action="{{ url_for('capture_snapshot_route') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <label>Host Label: <input type="text" name="host_label" value="{{ host_filter or '' }}" required /></label>
       <label>Snapshot Tag: <input type="text" name="snapshot_tag" required /></label>
       <label>Target Path: <input type="text" name="target_path" required /></label>
-      <button type="submit">Capture Snapshot</button>
+      <button type="submit">Capture the Snapshot</button>
     </form>
   </section>
   {% endif %}
@@ -290,7 +444,7 @@
       </tbody>
     </table>
     {% else %}
-      <p>No snapshots found.</p>
+      <p>No snapshots are found.</p>
     {% endif %}
   </section>
   {% endif %}
@@ -302,23 +456,23 @@
     <p><strong>SHA-256:</strong> {{ selected_diff["sha256"] if selected_diff else "" }}</p>
 
     <h3>Added ({{ selected_diff["added"] | length if selected_diff else 0 }})</h3>
-    <ul>
+    <ul class="diff-list">
       {% for line in (selected_diff["added"] if selected_diff else []) %}
-        <li>{{ line }}</li>
+        <li class="diff-added">+ {{ line }}</li>
       {% endfor %}
     </ul>
 
     <h3>Modified ({{ selected_diff["modified"] | length if selected_diff else 0 }})</h3>
-    <ul>
+    <ul class="diff-list">
       {% for line in (selected_diff["modified"] if selected_diff else []) %}
-        <li>{{ line }}</li>
+        <li class="diff-modified">~ {{ line }}</li>
       {% endfor %}
     </ul>
 
     <h3>Removed ({{ selected_diff["removed"] | length if selected_diff else 0 }})</h3>
-    <ul>
+    <ul class="diff-list">
       {% for line in (selected_diff["removed"] if selected_diff else []) %}
-        <li>{{ line }}</li>
+        <li class="diff-removed">-  {{ line }}</li>
       {% endfor %}
     </ul>
 
