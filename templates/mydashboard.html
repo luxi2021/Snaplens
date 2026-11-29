@@ -358,7 +358,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <img src="{{ url_for('static', filename='logo.png') }}" alt="Snaplens Logo" class="logo-mark" />
+      <img src="{{ url_for('static', filename='mylogo.png') }}" alt="Snaplens Logo" class="logo-mark" />
       <div>
         <h1>Snaplens — {{ section }}</h1>
         <p>Signed in as: <strong>{{ user["username"] }}</strong> | Role: <strong>{{ user["role"] }}</strong></p>
@@ -397,7 +397,7 @@
 
   {% if user["role"] in ["engineer", "admin"] %}
   <section>
-    <h2>Capture Snapshots of the Host</h2>
+    <h2>Capture Snapshots of host</h2>
     <form method="POST" action="{{ url_for('capture_snapshot_route') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <label>Host Label: <input type="text" name="host_label" value="{{ host_filter or '' }}" required /></label>
@@ -452,7 +452,7 @@
   {% if selected_snapshot %}
   <section>
     <h2>Information about Snapshot #{{ selected_snapshot["id"] }} ({{ selected_snapshot["snapshot_tag"] }})</h2>
-    <p><strong>Host:</strong> {{ selected_snapshot["host_label"] }} | <strong>Status:</strong> {{ selected_snapshot["review_status"] }}</p>
+    <p><strong>Host_Name:</strong> {{ selected_snapshot["host_label"] }} | <strong>Status:</strong> {{ selected_snapshot["review_status"] }}</p>
     <p><strong>SHA-256:</strong> {{ selected_diff["sha256"] if selected_diff else "" }}</p>
 
     <h3>Added ({{ selected_diff["added"] | length if selected_diff else 0 }})</h3>
