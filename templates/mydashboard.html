@@ -913,7 +913,7 @@
 </body>
 </html>
 -->
-
+<!--version 3.1
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1125,7 +1125,7 @@
     <div class="brand">
       <img src="{{ url_for('static', filename='mylogo.png') }}" alt="Snaplens Logo" class="logo-mark" />
       <div>
-        <h1>Snaplens — {{ section }}</h1>
+        <h1>Snaplens</h1>
       </div>
     </div>
     <p>Signed in as: <strong>{{ user["username"] }}</strong> | Role: <strong>{{ user["role"] }}</strong></p>
@@ -1380,6 +1380,556 @@
     {% else %}
       <p>No audit logs available.</p>
     {% endif %}
+  </section>
+  {% endif %}
+</body>
+</html>
+-->
+#version latest
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snaplens</title>
+  <style>
+    :root {
+      --bg-page: #f7f4f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fbf9f6;
+      --bg-hover: #f3ece4;
+      --text-primary: #3b2618;
+      --text-muted: #6e5544;
+      --border-color: #e6ddd3;
+      --accent: #6b3e26;
+      --accent-hover: #522e1b;
+      --accent-text: #ffffff;
+      --admin-bg: #fdf6ee;
+      --admin-border: #d9b89c;
+      --add-bg: #dcfce7;
+      --add-fg: #166534;
+      --mod-bg: #fef3c7;
+      --mod-fg: #92400e;
+      --rem-bg: #fee2e2;
+      --rem-fg: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4 { margin-top: 0; color: var(--text-primary); }
+
+    a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+    section, nav, .topbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .logo-mark {
+      height: 48px;
+      width: auto;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-sub {
+      margin: 0 0 10px 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .overview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 12px 0 16px 0;
+    }
+
+    .stat-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 14px;
+      min-width: 150px;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .role-badge {
+      display: inline-block;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .msg-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+
+    .msg-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px 0;
+    }
+
+    .msg-list li {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .msg-list li:last-child { border-bottom: none; }
+
+    .admin-update-box {
+      background: var(--admin-bg);
+      border: 1px solid var(--admin-border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    input[type="text"], input[type="password"], select {
+      padding: 6px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      margin-right: 8px;
+    }
+
+    button {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background-color: var(--accent-hover); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+
+    th {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); }
+    tbody tr:hover { background-color: var(--bg-hover); }
+
+    .flash-list { list-style: none; padding: 0; margin: 0 0 18px 0; }
+
+    .flash-list li {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background-color: #fdf6ee;
+      border: 1px solid #e8cbb0;
+      color: #522e1b;
+    }
+
+    .diff-list { list-style: none; padding-left: 0; }
+
+    .diff-added {
+      background-color: var(--add-bg);
+      color: var(--add-fg);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+
+    .diff-modified {
+      background-color: var(--mod-bg);
+      color: var(--mod-fg);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+
+    .diff-removed {
+      background-color: var(--rem-bg);
+      color: var(--rem-fg);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='mylogo.png') }}" alt="Snaplens Logo" class="logo-mark" />
+      <div>
+        <h1>Snaplens</h1>
+      </div>
+    </div>
+    <p>Signed in as: <strong>{{ user["username"] }}</strong> | Role: <strong>{{ user["role"] }}</strong></p>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit">Sign Out</button>
+    </form>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flash-list">
+        {% for category, message in messages %}
+          <li><strong>{{ category|upper }}:</strong> {{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+      {% if user["role"] == "engineer" %}
+        <li><a href="{{ url_for('engineer_capture') }}">Engineer Area</a></li>
+      {% elif user["role"] == "reviewer" %}
+        <li><a href="{{ url_for('reviewer_queue') }}">Reviewer Area</a></li>
+      {% elif user["role"] == "admin" %}
+        <li><a href="{{ url_for('admin_users') }}">SysAdmin &amp; Audit Area</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  {# ================= GENERAL OVERVIEW & ENGINEER/REVIEWER MESSAGING (No audit table here) ================= #}
+  <section>
+    <h2>General Overview</h2>
+    <p class="brand-sub">High-level snapshot status and detail requests between Engineer and Reviewer.</p>
+    <div class="overview-grid">
+      <div class="stat-pill">
+        <span class="stat-label">Tracked Snapshots</span>
+        <span class="stat-value">{{ snapshots | length if snapshots is defined else 0 }}</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Active Host Filter</span>
+        <span class="stat-value">{{ host_filter or "All Hosts" }}</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Current Role</span>
+        <span class="stat-value">{{ user["role"] }}</span>
+      </div>
+    </div>
+
+    <div class="msg-box">
+      <h3>Details &amp; Coordination (Engineer &lt;&rarr; Reviewer)</h3>
+      <p class="brand-sub">Ask for clarification on snapshot changes, diffs, or remediation details.</p>
+
+      {% if coordination_messages is defined and coordination_messages %}
+        <ul class="msg-list">
+          {% for msg in coordination_messages %}
+            <li>
+              <strong>{{ msg["sender"] }}</strong> ({{ msg["sender_role"] }} &rarr; {{ msg["recipient_role"] }}):
+              {{ msg["message"] }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="brand-sub">No coordination messages posted yet.</p>
+      {% endif %}
+
+      {% if user["role"] in ["engineer", "reviewer"] %}
+        <form method="POST" action="{{ url_for('post_coordination_message') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <label>To:
+            <select name="recipient_role">
+              {% if user["role"] == "engineer" %}
+                <option value="reviewer">Reviewer</option>
+              {% else %}
+                <option value="engineer">Engineer</option>
+              {% endif %}
+            </select>
+          </label>
+          <label>Detail / Note:
+            <input type="text" name="message" placeholder="Request diff or host detail..." required />
+          </label>
+          <button type="submit">Send Message</button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ================= EXCLUSIVE ENGINEER SECTION ================= #}
+  {% if user["role"] == "engineer" %}
+  <section>
+    <span class="role-badge">Engineer Only</span>
+    <h2>Capture Host Snapshot</h2>
+    <p class="brand-sub">Capture Linux host configuration snapshots and inspect drift details.</p>
+    <form method="POST" action="{{ url_for('capture_snapshot_route') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <label>Host Label: <input type="text" name="host_label" value="{{ host_filter or '' }}" required /></label>
+      <label>Snapshot Tag: <input type="text" name="snapshot_tag" required /></label>
+      <label>Target Path: <input type="text" name="target_path" required /></label>
+      <button type="submit">Capture the Snapshot</button>
+    </form>
+
+    {% if snapshots is defined %}
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 18px 0;" />
+      <h3>Captured Snapshots</h3>
+      <form method="GET" action="{{ url_for('dashboard') }}">
+        <label>Filter by Host: <input type="text" name="host_label" value="{{ host_filter or '' }}" /></label>
+        <button type="submit">Apply Filter</button>
+      </form>
+      {% if snapshots %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Host</th>
+            <th>Tag</th>
+            <th>Target Path</th>
+            <th>Difference (+ / ~ / -)</th>
+            <th>Current review state</th>
+            <th>Inspect</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for snap in snapshots %}
+          <tr>
+            <td>{{ snap["id"] }}</td>
+            <td>{{ snap["host_label"] }}</td>
+            <td>{{ snap["snapshot_tag"] }}</td>
+            <td>{{ snap["target_path"] or "—" }}</td>
+            <td>+{{ snap["added_count"] }} / ~{{ snap["modified_count"] }} / -{{ snap["removed_count"] }}</td>
+            <td>{{ snap["review_status"] }}</td>
+            <td><a href="{{ url_for('dashboard', snapshot_id=snap['id'], host_label=host_filter) }}">Inspect</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p style="margin-top: 10px;">No snapshots found.</p>
+      {% endif %}
+    {% endif %}
+
+    {% if selected_snapshot %}
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 18px 0;" />
+      <h3>Snapshot #{{ selected_snapshot["id"] }} ({{ selected_snapshot["snapshot_tag"] }}) — Diff Details</h3>
+      <p>
+        <strong>Host:</strong> {{ selected_snapshot["host_label"] }} |
+        <strong>Target Path:</strong> {{ selected_snapshot["target_path"] or "—" }} |
+        <strong>Status:</strong> {{ selected_snapshot["review_status"] }}
+      </p>
+      <p><strong>SHA-256:</strong> {{ selected_diff["sha256"] if selected_diff else "" }}</p>
+
+      <h4>Added ({{ selected_diff["added"] | length if selected_diff else 0 }})</h4>
+      <ul class="diff-list">
+        {% for line in (selected_diff["added"] if selected_diff else []) %}
+          <li class="diff-added">+ {{ line }}</li>
+        {% else %}
+          <li>None</li>
+        {% endfor %}
+      </ul>
+
+      <h4>Modified ({{ selected_diff["modified"] | length if selected_diff else 0 }})</h4>
+      <ul class="diff-list">
+        {% for line in (selected_diff["modified"] if selected_diff else []) %}
+          <li class="diff-modified">~ {{ line }}</li>
+        {% else %}
+          <li>None</li>
+        {% endfor %}
+      </ul>
+
+      <h4>Removed ({{ selected_diff["removed"] | length if selected_diff else 0 }})</h4>
+      <ul class="diff-list">
+        {% for line in (selected_diff["removed"] if selected_diff else []) %}
+          <li class="diff-removed">- {{ line }}</li>
+        {% else %}
+          <li>None</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+
+  {# ================= EXCLUSIVE REVIEWER SECTION ================= #}
+  {% elif user["role"] == "reviewer" %}
+  <section>
+    <span class="role-badge">Reviewer Only</span>
+    <h2>Snapshot Comparison &amp; Lead Review</h2>
+    <p class="brand-sub">Compare snapshots for data loss or differences, review admin updates, and update status.</p>
+
+    {% if snapshots is defined %}
+      <form method="GET" action="{{ url_for('dashboard') }}">
+        <label>Filter by Host: <input type="text" name="host_label" value="{{ host_filter or '' }}" /></label>
+        <button type="submit">Apply Filter</button>
+      </form>
+      {% if snapshots %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Host</th>
+            <th>Tag</th>
+            <th>Target Path</th>
+            <th>Difference (+ / ~ / -)</th>
+            <th>Current review state</th>
+            <th>Inspect</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for snap in snapshots %}
+          <tr>
+            <td>{{ snap["id"] }}</td>
+            <td>{{ snap["host_label"] }}</td>
+            <td>{{ snap["snapshot_tag"] }}</td>
+            <td>{{ snap["target_path"] or "—" }}</td>
+            <td>+{{ snap["added_count"] }} / ~{{ snap["modified_count"] }} / -{{ snap["removed_count"] }}</td>
+            <td>{{ snap["review_status"] }}</td>
+            <td><a href="{{ url_for('dashboard', snapshot_id=snap['id'], host_label=host_filter) }}">Inspect</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p style="margin-top: 10px;">No snapshots found.</p>
+      {% endif %}
+    {% endif %}
+
+    {% if selected_snapshot %}
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 18px 0;" />
+      <h3>Snapshot #{{ selected_snapshot["id"] }} ({{ selected_snapshot["snapshot_tag"] }}) — Diff Comparison</h3>
+      <p>
+        <strong>Host:</strong> {{ selected_snapshot["host_label"] }} |
+        <strong>Target Path:</strong> {{ selected_snapshot["target_path"] or "—" }} |
+        <strong>Status:</strong> {{ selected_snapshot["review_status"] }}
+      </p>
+      <p><strong>SHA-256:</strong> {{ selected_diff["sha256"] if selected_diff else "" }}</p>
+
+      <h4>Added ({{ selected_diff["added"] | length if selected_diff else 0 }})</h4>
+      <ul class="diff-list">
+        {% for line in (selected_diff["added"] if selected_diff else []) %}
+          <li class="diff-added">+ {{ line }}</li>
+        {% else %}
+          <li>None</li>
+        {% endfor %}
+      </ul>
+
+      <h4>Modified ({{ selected_diff["modified"] | length if selected_diff else 0 }})</h4>
+      <ul class="diff-list">
+        {% for line in (selected_diff["modified"] if selected_diff else []) %}
+          <li class="diff-modified">~ {{ line }}</li>
+        {% else %}
+          <li>None</li>
+        {% endfor %}
+      </ul>
+
+      <h4>Removed ({{ selected_diff["removed"] | length if selected_diff else 0 }})</h4>
+      <ul class="diff-list">
+        {% for line in (selected_diff["removed"] if selected_diff else []) %}
+          <li class="diff-removed">- {{ line }}</li>
+        {% else %}
+          <li>None</li>
+        {% endfor %}
+      </ul>
+
+      <div class="admin-update-box">
+        <strong>Updates from Admin:</strong>
+        {% if admin_updates is defined and admin_updates %}
+          <ul>
+            {% for upd in admin_updates %}
+              <li><strong>{{ upd["actor_username"] or "admin" }}</strong> ({{ upd["action"] }}): {{ upd["details"] }}</li>
+            {% endfor %}
+          </ul>
+        {% elif selected_snapshot["admin_notes"] is defined and selected_snapshot["admin_notes"] %}
+          <p>{{ selected_snapshot["admin_notes"] }}</p>
+        {% else %}
+          <p>No admin updates recorded for this snapshot yet.</p>
+        {% endif %}
+      </div>
+
+      <form method="POST" action="{{ url_for('review_snapshot_route', snapshot_id=selected_snapshot['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label>Current status:
+          <select name="review_status">
+            <option value="pending_review" {% if selected_snapshot["review_status"] == "pending_review" %}selected{% endif %}>pending_review</option>
+            <option value="approved" {% if selected_snapshot["review_status"] == "approved" %}selected{% endif %}>approved</option>
+            <option value="flagged" {% if selected_snapshot["review_status"] == "flagged" %}selected{% endif %}>flagged</option>
+            <option value="remediated" {% if selected_snapshot["review_status"] == "remediated" %}selected{% endif %}>remediated</option>
+          </select>
+        </label>
+        <label>Lead / Comparison Notes: <input type="text" name="review_notes" value="{{ selected_snapshot['review_notes'] or '' }}" /></label>
+        <button type="submit">Save Comparison &amp; Review</button>
+      </form>
+    {% else %}
+      <p style="margin-top: 12px;">Select <strong>Inspect</strong> on a snapshot above to compare differences and record a review.</p>
+    {% endif %}
+  </section>
+
+  {# ================= EXCLUSIVE ADMIN / SYSADMIN SECTION (Requires step-up verification for full audit trail) ================= #}
+  {% elif user["role"] == "admin" %}
+  <section>
+    <span class="role-badge">SysAdmin &amp; Audit Area</span>
+    <h2>Additional Verification Required</h2>
+    <p class="brand-sub">
+      Full audit log trails and deep system diagnostics require step-up verification before access is unlocked.
+    </p>
+    <form method="POST" action="{{ url_for('admin_stepup_verify') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <label>Re-enter Password or Audit Passcode:
+        <input type="password" name="stepup_secret" required />
+      </label>
+      <button type="submit">Verify &amp; Unlock Audit Trail</button>
+    </form>
   </section>
   {% endif %}
 </body>
