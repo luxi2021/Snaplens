@@ -1385,7 +1385,7 @@
 </body>
 </html>
 -->
-{% comment %} <!DOCTYPE html>
+<!--
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -1958,7 +1958,7 @@
   {% endif %}
   {% endif %}
 </body>
-</html> {% endcomment %}
+</html> -->
 
 <!-- cleaner version -->
  <!DOCTYPE html>
@@ -2445,8 +2445,9 @@
 
       <div class="admin-update-box">
         <strong>Admin Notes:</strong>
-        {% if selected_snapshot["admin_notes"] is defined and selected_snapshot["admin_notes"] %}
-          <p>{{ selected_snapshot["admin_notes"] }}</p>
+        {% set notes = selected_snapshot["admin_notes"] if (selected_snapshot is mapping or "admin_notes" in selected_snapshot.keys()) else None %}
+        {% if notes %}
+          <p>{{ notes }}</p>
         {% else %}
           <p>No admin notes on this snapshot.</p>
         {% endif %}
@@ -2513,6 +2514,46 @@
         <p class="brand-sub">Step-up verified. No audit logs recorded yet.</p>
       {% endif %}
     </section>
+    <section>
+      <span class="role-badge">SysAdmin</span>
+      <h2>Snapshot Management</h2>
+
+      {% if snapshots is defined and snapshots %}
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Host</th>
+              <th>Tag</th>
+              <th>Target Path</th>
+              <th>Review State</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for snap in snapshots %}
+            <tr>
+              <td>{{ snap["id"] }}</td>
+              <td>{{ snap["host_label"] }}</td>
+              <td>{{ snap["snapshot_tag"] }}</td>
+              <td>{{ snap["target_path"] or "—" }}</td>
+              <td>{{ snap["review_status"] }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('delete_snapshot_route', snapshot_id=snap['id']) }}" style="display:inline;" onsubmit="return confirm('Delete snapshot #{{ snap['id'] }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="brand-sub">No snapshots available to manage.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  {% endif %}
     {% endif %}
   {% endif %}
 </body>

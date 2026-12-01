@@ -30,7 +30,12 @@ VALID_ROLES = ("engineer", "reviewer", "admin")
 # get_user_* functions can never drift apart.
 _USER_COLUMNS = "id, username, password_hash, role, is_active, created_at"
 
-
+VALID_REVIEW_STATUSES = {
+    "pending_review",
+    "approved",
+    "flagged",
+    "remediated",
+}
 # --------------------------------------------------------------------------- #
 # Low-level helpers
 # --------------------------------------------------------------------------- #
@@ -155,6 +160,15 @@ def extract_snap_lines(snapshot_row: dict | None) -> list[str]:
         return [str(line) for line in parsed["lines"]]
     return []
 
+
+def delete_snapshot_by_id(snapshot_id: int) -> bool:
+    with get_connection() as conn:
+        cur = conn.execute(
+            "DELETE FROM snapshots WHERE id = ?",
+            (int(snapshot_id),),
+        )
+        conn.commit()
+        return cur.rowcount > 0
 
 # --------------------------------------------------------------------------- #
 # DB basic Schema
