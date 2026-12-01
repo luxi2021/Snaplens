@@ -162,10 +162,15 @@ def extract_snap_lines(snapshot_row: dict | None) -> list[str]:
 
 
 def delete_snapshot_by_id(snapshot_id: int) -> bool:
+    snap_id = int(snapshot_id)
     with get_connection() as conn:
+        conn.execute(
+            "UPDATE snapshots SET parent_snapshot_id = NULL WHERE parent_snapshot_id = ?",
+            (snap_id,),
+        )
         cur = conn.execute(
             "DELETE FROM snapshots WHERE id = ?",
-            (int(snapshot_id),),
+            (snap_id,),
         )
         conn.commit()
         return cur.rowcount > 0

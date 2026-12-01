@@ -909,11 +909,27 @@ def _register_routes(app: Flask) -> None:
     @login_required
     @roles_required("admin")
     def delete_snapshot_route(snapshot_id: int):
+        actor_data = _actor_dict(g.user)
+        snap = testdb.get_snapshot_by_id(snapshot_id)
         deleted = testdb.delete_snapshot_by_id(snapshot_id)
+
         if deleted:
+            _log_event_safe(
+                actor=actor_data,
+                action="SNAPSHOT_DELETED",
+                target_type="snapshot",
+                target_id=str(snapshot_id),
+                details=json.dumps(
+                    {
+                        "host_label": snap["host_label"] if snap else None,
+                        "snapshot_tag": snap["snapshot_tag"] if snap else None,
+                    }
+                ),
+            )
             flash(f"Snapshot #{snapshot_id} deleted.", "success")
         else:
             flash(f"Snapshot #{snapshot_id} was not found.", "warning")
+
         return redirect(url_for("dashboard"))
 
 # --------------------------------------------------------------------------- #
