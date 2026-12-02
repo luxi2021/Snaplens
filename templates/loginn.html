@@ -1,182 +1,10 @@
-<!--<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Snaplens — Sign In</title>
-</head>
-<body>
-  <h1>Snaplens — Configuration Drift &amp; Audit Portal</h1>
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <ul>
-        {% for category, message in messages %}
-          <li><strong>{{ category|upper }}:</strong> {{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-  {% endwith %}
-
-  <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
-    {{ form.hidden_tag() }}
-    <p>
-      {{ form.username.label }}<br />
-      {{ form.username(size=32) }}
-    </p>
-    <p>
-      {{ form.password.label }}<br />
-      {{ form.password(size=32) }}
-    </p>
-    <p>
-      <button type="submit">{{ form.submit.label.text }}</button>
-    </p>
-  </form>
-</body>
-</html>-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Snaplens — Linux Drift Detector</title>
-  <!-- <style>
-    :root {
-      --bg-page: #f4f7f9;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f8fafc;
-      --text-primary: #0f172a;
-      --text-muted: #475569;
-      --border-color: #cbd5e1;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-text: #ffffff;
-      --diff-add: #15803d;
-      --diff-rem: #b91c1c;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.5;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 24px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .logo-mark {
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .brand-name {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .brand-sub {
-      margin: 0;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    .about-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 18px;
-    }
-
-    .flash-list {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 16px 0;
-    }
-
-    .flash-list li {
-      padding: 9px 12px;
-      border-radius: 6px;
-      background: #ecfeff;
-      border: 1px solid #99f6e4;
-      color: #115e59;
-      font-size: 0.9rem;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text-primary);
-    }
-
-    input[type="text"],
-    input[type="password"] {
-      width: 100%;
-      padding: 8px 11px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      font-size: 0.95rem;
-      color: var(--text-primary);
-      background: var(--bg-surface);
-    }
-
-    input[type="text"]:focus,
-    input[type="password"]:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-    }
-
-    button[type="submit"] {
-      width: 100%;
-      padding: 9px 14px;
-      border: none;
-      border-radius: 6px;
-      background-color: var(--accent);
-      color: var(--accent-text);
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button[type="submit"]:hover {
-      background-color: var(--accent-hover);
-    }
-  </style> -->
   <style>
     :root {
       --bg-page: #f7f4f0;
@@ -318,45 +146,17 @@
 </head>
 <body>
   <main class="login-card">
-    <!--<div class="brand">
-     Snaplens SVG Logo: Lens ring + before/after (+/-) drift markers 
-      <svg
-        class="logo-mark"
-        width="48"
-        height="48"
-        viewBox="0 0 48 48"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        role="img"
-        aria-label="Snaplens logo"
-    > -->
     <div class="brand">
-       <!-- snaplens app logo-->
-        <img src="{{ url_for('static', filename='mylogo.png') }}" alt="Snaplens Logo" class="logo-mark" />
-      <!--<div>
-        <h1 class="brand-name">Snaplens</h1>
-        <p class="brand-sub">Linux Drift Detector </p>
-      </div>
-        <!-- <rect x="1" y="1" width="46" height="46" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
-        <!-- Outer lens ring 
-        <circle cx="21" cy="21" r="10.5" fill="#ffffff" stroke="#0f766e" stroke-width="2.5" />
-        <!-- Subtle inner aperture ring 
-        <circle cx="21" cy="21" r="7.5" stroke="#99f6e4" stroke-width="1.2" stroke-dasharray="2.5 2" />
-        <!-- Plus (+) drift indicator 
-        <path d="M18.5 17.5V22.5M16 20H21" stroke="#15803d" stroke-width="1.8" stroke-linecap="round" />
-        <!-- Minus (-) drift indicator -->
-        <path d="M18.5 25H23.5" stroke="#b91c1c" stroke-width="1.8" stroke-linecap="round" />
-        <!-- Magnifier handle 
-        <line x1="28.8" y1="28.8" x2="37.5" y2="37.5" stroke="#0f766e" stroke-width="3" stroke-linecap="round" />
-        </svg> -->
+      <!-- snaplens app logo-->
+      <img src="{{ url_for('static', filename='mylogo.png') }}" alt="Snaplens Logo" class="logo-mark" />
       <div>
         <h1 class="brand-name">Snaplens</h1>
-        <p class="brand-sub">Linux Drift Detector </p>
+        <p class="brand-sub">Linux Drift Detector</p>
       </div>
     </div>
 
     <p class="about-box">
-      Before-and-after Linux host snapshot comparison—zoom in on config changes using Snaplens.
+      Snapshot a Linux host, then diff before-and-after to see exactly what changed.
     </p>
 
     {% with messages = get_flashed_messages(with_categories=true) %}

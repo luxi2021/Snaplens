@@ -1,21 +1,20 @@
 """
-Test-db.py — SQLite persistence layer for Snaplens.
+Test-db.py — SQLite DB for Snaplens.
 
 Tables
-------
+========
 users       : authenticated accounts (engineer / reviewer / admin)
-snapshots   : filesystem diffs captured from hosts, with review state
-audit_logs  : append-only record of security-relevant events
+snapshots   : filesystem diffs captured from hosts along with its' review state
+audit_logs  : appends all security-relevant events in form of records
 
-Conventions
------------
+Principles applied
+=========
 * All timestamps are stored as UTC ISO-8601 strings (see `utc_now_iso`).
 * Foreign keys are enforced on every connection.
-* "Credentials check" helpers intentionally return None for both
-  unknown-user and bad-password so callers cannot enumerate usernames.
+* Credential checks return None for both "unknown user" and "wrong, so callers can't tell the two apart (no username enumeration).  
 """
-from __future__ import annotations
 
+from __future__ import annotations
 import os
 import sqlite3
 import json
@@ -26,8 +25,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 DEFAULT_DB_PATH = os.environ.get("SNAPLENS_DB_PATH", "snaplens.db")
 VALID_ROLES = ("engineer", "reviewer", "admin")
 
-# Selected whenever we load a user. Kept in one place so the two
-# get_user_* functions can never drift apart.
+# Selected whenever we load a user. Kept in one place so the two get_user_* functions can never drift apart.
 _USER_COLUMNS = "id, username, password_hash, role, is_active, created_at"
 
 VALID_REVIEW_STATUSES = {
@@ -36,9 +34,9 @@ VALID_REVIEW_STATUSES = {
     "flagged",
     "remediated",
 }
-# --------------------------------------------------------------------------- #
+# -----------------------------------------------
 # Low-level helpers
-# --------------------------------------------------------------------------- #
+# -----------------------------------------------
 
 def utc_now_iso() -> str:
     """Return the current UTC time as a timezone-aware ISO-8601 string."""
@@ -52,8 +50,9 @@ def get_connection(db_path: str = DEFAULT_DB_PATH) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
-# This part of code helps to save snapshots using parameterized queries in a reliable and safe fashion
-# These are termed as SQLite helpers used for retrieving particular snapshots using id / target path. -- Version 2
+ # Snapshot helpers below. All queries are parameterized ( security).
+ 
+ # """Insert a new snapshot row and return its id."""
 def create_snap(
     host_label,
     snapshot_tag,
@@ -88,7 +87,7 @@ def create_snap(
         conn.commit()
         return int(cur.lastrowid)
 
-
+# return one snapshot as a dict or None if it doesn't exist.
 def get_snapshot_by_id(snapshot_id):
     with get_connection() as conn:
         row = conn.execute(
@@ -96,7 +95,7 @@ def get_snapshot_by_id(snapshot_id):
         ).fetchone()
         return dict(row) if row else None
 
-
+# return the most recent snapshot for a host or None.
 def latest_snap_for_host(host_label):
     with get_connection() as conn:
         row = conn.execute(
@@ -110,9 +109,9 @@ def latest_snap_for_host(host_label):
         ).fetchone()
         return dict(row) if row else None
 
-
+# list snapshots newest-first optionally filtered by host.
 def list_snapshot(host_label=None, limit=50):
-    # clamp — a caller asking for 10000 rows would be rude
+    # clamp — a caller asking for 10000 rows is too much.
     limit = max(1, min(int(limit), 500))
     with get_connection() as conn:
         if host_label:
@@ -127,8 +126,13 @@ def list_snapshot(host_label=None, limit=50):
             ).fetchall()
         return [dict(r) for r in rows]
 
-
+# fn updates review status/notes for a snapshot. returns false if the id wasn't found.
 def update_snapshot_reviews(snapshot_id, review_status, reviewed_by, review_notes=""):
+    if review_status not in VALID_REVIEW_STATUSES:
+        raise ValueError(
+            f"Invalid review_status '{review_status}'. "
+            f"Expected one of {sorted(VALID_REVIEW_STATUSES)}."
+        ) 
     now = utc_now_iso()
     with get_connection() as conn:
         cur = conn.execute(
@@ -145,8 +149,8 @@ def update_snapshot_reviews(snapshot_id, review_status, reviewed_by, review_note
         conn.commit()
         return cur.rowcount > 0
     
-# This part of code helps to reconstruct lines safely while the app compares a newly taken snapshot with an earlier snapshot.
-# *Version 3*
+# extracts stored list of config lines from a snapshot's diff_json.
+
 def extract_snap_lines(snapshot_row: dict | None) -> list[str]:
     """Extract stored normalized config lines from a snapshot row's diff_json."""
     if not snapshot_row:
@@ -156,10 +160,11 @@ def extract_snap_lines(snapshot_row: dict | None) -> list[str]:
         parsed = json.loads(raw_diff)
     except (TypeError, ValueError):
         return []
-    if isinstance(parsed, dict) and isinstance(parsed.get("lines"), list): # if previous snapshot exists
+    if isinstance(parsed, dict) and isinstance(parsed.get("lines"), list): 
         return [str(line) for line in parsed["lines"]]
     return []
 
+# to delete snapshot using snapshot id
 
 def delete_snapshot_by_id(snapshot_id: int) -> bool:
     snap_id = int(snapshot_id)
@@ -175,12 +180,12 @@ def delete_snapshot_by_id(snapshot_id: int) -> bool:
         conn.commit()
         return cur.rowcount > 0
 
-# --------------------------------------------------------------------------- #
-# DB basic Schema
-# --------------------------------------------------------------------------- #
+# -------------------------------------------------------
+# Initial Database setup and configuration
+# -------------------------------------------------------
 
 def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
-    """Create all tables and indexes if they do not already exist."""
+    #Create all tables and indexes.
     schema_sql = """
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -236,10 +241,9 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
     with get_connection(db_path) as conn:
         conn.executescript(schema_sql)
 
-
-# --------------------------------------------------------------------------- #
-# Users in the db schema
-# --------------------------------------------------------------------------- #
+# ----------------------------------------
+# Users
+# ----------------------------------------
 
 def create_user(
     username: str,
@@ -267,35 +271,39 @@ def create_user(
         )
         return int(cursor.lastrowid)
 
-
-def get_user_by_username(username: str, db_path: str = DEFAULT_DB_PATH) -> sqlite3.Row | None:
+# To fetch a user using  its name ( case-sensitive )
+def get_user_by_username(
+    username: str, db_path: str = DEFAULT_DB_PATH
+) -> sqlite3.Row | None:
     """Fetch a user by username (case-sensitive, whitespace trimmed)."""
     with get_connection(db_path) as conn:
         return conn.execute(
-            f"SELECT {_USER_COLUMNS} FROM users WHERE username = ?",
+            "SELECT id, username, password_hash, role, is_active, created_at "
+            "FROM users WHERE username = ?",
             (username.strip(),),
         ).fetchone()
 
 
-def get_user_by_id(user_id: int, db_path: str = DEFAULT_DB_PATH) -> sqlite3.Row | None:
+def get_user_by_id(
+    user_id: int, db_path: str = DEFAULT_DB_PATH
+) -> sqlite3.Row | None:
     """Fetch a user by primary key."""
     with get_connection(db_path) as conn:
         return conn.execute(
-            f"SELECT {_USER_COLUMNS} FROM users WHERE id = ?",
-            (user_id,),
+            "SELECT id, username, password_hash, role, is_active, created_at "
+            "FROM users WHERE id = ?",
+            (int(user_id),),
         ).fetchone()
 
-
+# password rotation function for three mentioned user roles ( admin,reviewer and engineer).
 def set_user_password(
     username: str,
     new_password: str,
     db_path: str = DEFAULT_DB_PATH,
 ) -> bool:
-    """
-    Replace a user's password hash. Returns True if a row was updated.
-
-    Useful for rotating demo credentials without deleting the database.
-    """
+    
+    #Replaces a user's password hash. it returns True if a row got updated.
+    #Useful for rotating demo credentials without deleting DB.
     if len(new_password) < 8:
         raise ValueError("Password must be at least 8 characters.")
 
@@ -325,7 +333,7 @@ def verify_user_credentials(
 
 
 # --------------------------------------------------------------------------- #
-# Audit logs collection
+# Audit logs 
 # --------------------------------------------------------------------------- #
 
 def log_audit_event(
@@ -354,23 +362,22 @@ def log_audit_event(
 
 
 # --------------------------------------------------------------------------- #
-# Demo seeding
+# Demo test function
 # --------------------------------------------------------------------------- #
 
-def seed_default_users(db_path: str = DEFAULT_DB_PATH) -> None:
-    """
-    Create the three demo accounts if they don't exist yet.
+def _default_users(db_path: str = DEFAULT_DB_PATH) -> None:
+   
+    # Create the three demo accounts if they don't exist yet. ( testing purposes)
 
-    Passwords are read from environment variables. The hardcoded fallbacks
-    exist only for local development — replace them (or delete this function)
-    before any shared deployment.
-    """
-    seed_accounts = [
+    #Passwords are read from environment variables. The hardcoded fallbacks
+    #exist only for local development — (to be deleted if for final deployment).
+
+    user_accounts = [
         ("engi_demo",   "SNAPLENS_ENG_PASS",   "E#g|N@*r0!", "engineer"),
         ("revw_demo",   "SNAPLENS_REV_PASS",   "R@vI#w$1%",  "reviewer"),
         ("sysadm_demo", "SNAPLENS_ADMIN_PASS", "@D!%$n2*",   "admin"),
     ]
-    for username, env_var, fallback, role in seed_accounts:
+    for username, env_var, fallback, role in user_accounts:
         if get_user_by_username(username, db_path=db_path) is None:
             password = os.environ.get(env_var, fallback)
             create_user(username, password, role, db_path=db_path)

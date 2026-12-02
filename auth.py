@@ -1,21 +1,20 @@
 """
-auth.py — authentication blueprint for Snaplens.
+auth.py — authentication module for Snaplens.
 
-Routes
-------
-GET/POST /login   : render and process the login form
-POST     /logout  : clear the session and audit the event
+#Routes
 
-Decorators
-----------
+GET/POST /login   : render and process login forms
+POST     /logout  : clear sessions and audit
+#Decorators
+
 login_required   : redirect anonymous users to /login
-roles_required   : allow only the listed roles (audits + redirects otherwise)
+roles_required   : allow only listed roles (redirects if otherwise)
 
-Wiring (in app.py)
-------------------
+#Procedure (in app.py)
+
 1. csrf.init_app(app)                    # before any form renders
 2. app.register_blueprint(auth_bp)
-3. app.before_request(load_current_user) # populates g.user each request
+3. app.before_request(load_current_user) # loads g.user each request
 4. An endpoint named "dashboard" must exist — url_for("dashboard") is used
    by login success and by roles_required.
 """
@@ -61,9 +60,8 @@ class LoginForm(FlaskForm):
 
 def load_current_user() -> None:
     """
-    before_request hook: populate `g.user` from the session.
-
-    A stale or deactivated user is cleared from the session so the
+    before the request : loads g.user from the session.
+    A stale or deactivated user is cleared from session so the
     next request starts anonymous.
     """
     user_id = session.get("user_id")
@@ -77,7 +75,6 @@ def load_current_user() -> None:
     else:
         session.clear()
 
-
 def login_required(view_func):
     """Redirect anonymous users to /login, remembering where they were headed."""
     @wraps(view_func)
@@ -90,7 +87,7 @@ def login_required(view_func):
 
 
 def _audit_access_denied(user, required_roles: tuple[str, ...]) -> None:
-    """Record an ACCESS_DENIED event for the current request."""
+    """Log a ACCESS_DENIED event for current request."""
     testdb.log_audit_event(
         actor_id=user["id"],
         actor_username=user["username"],
@@ -103,7 +100,7 @@ def _audit_access_denied(user, required_roles: tuple[str, ...]) -> None:
 
 
 def roles_required(*allowed_roles: str):
-    """Allow the view only if g.user.role is one of `allowed_roles`."""
+    """Allow the view only if g.user.role under allowed list."""
     def decorator(view_func):
         @wraps(view_func)
         @login_required
@@ -116,14 +113,21 @@ def roles_required(*allowed_roles: str):
         return wrapped
     return decorator
 
-
 # --------------------------------------------------------------------------- #
 # Login helpers
 # --------------------------------------------------------------------------- #
 
 def _is_safe_redirect(target: str) -> bool:
-    """Allow only same-origin relative paths (reject '//evil.com' open redirects)."""
-    return target.startswith("/") and not target.startswith("//")
+    """Allow only same-origin relative paths (reject '//', '/\\', and '\\' tricks)."""
+    if not target:
+        return False
+    clean = target.strip()
+    return (
+        clean.startswith("/")
+        and not clean.startswith("//")
+        and not clean.startswith("/\\")
+        and "\\" not in clean
+    )
 
 
 def _record_login_success(user) -> None:
@@ -131,8 +135,7 @@ def _record_login_success(user) -> None:
     session.clear()
     session.permanent = True
     session["user_id"] = user["id"]
-    # username/role deliberately not stored — g.user is reloaded from the
-    # DB on every request, so the session can never hold stale role data.
+    # username/role deliberately not stored — g.user is reloaded from the DB on every request, so the session can never hold stale role data.
 
     testdb.log_audit_event(
         actor_id=user["id"],
@@ -147,7 +150,7 @@ def _record_login_success(user) -> None:
 
 
 def _record_login_failure(username: str) -> None:
-    """Write a LOGIN_FAILED audit entry and show a generic error."""
+    #Write a LOGIN_FAILED audit entry and show generic errors no schema errors.
     testdb.log_audit_event(
         actor_id=None,
         actor_username=username,
@@ -158,7 +161,6 @@ def _record_login_failure(username: str) -> None:
         details="Invalid credentials or inactive account",
     )
     flash("Invalid username or password.", "error")
-
 
 # --------------------------------------------------------------------------- #
 # Routes
@@ -187,7 +189,7 @@ def login():
 @auth_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
-    # Snapshot identity before clearing the session so we can audit it.
+    # Snapshot identity before clearing session such that we can audit it.
     actor = {
         "id": g.user["id"],
         "username": g.user["username"],
