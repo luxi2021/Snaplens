@@ -44,6 +44,7 @@ To run Snaplens locally, follow these steps:
 1. **Clone the repository:**
    
       git clone https://github.com/luxi2021/snaplens.git
+   
       cd snaplens
 3. **Create an active virtual environment:** using commands,
    
