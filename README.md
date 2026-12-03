@@ -45,7 +45,7 @@ To run Snaplens locally, follow these steps:
    
       git clone https://github.com/luxi2021/snaplens.git
       cd snaplens
-3. **Create an active virtual environment:**
+3. **Create an active virtual environment:** using commands,
    
      In Windows Powershell,
      python -m venv .venv
@@ -55,13 +55,13 @@ To run Snaplens locally, follow these steps:
      python3 -m venv .venv
      source .venv/bin/activate
 
-5. **Install dependencies**
+5. **Install dependencies** using command:
     pip install -r requirements.txt
 
-6. **Initialise DB**
+6. **Initialise DB** using command:
      python -c "import testdb; testdb.init_db(); testdb._default_users()"
 
-7. **To run application**
+7. **To run application**, use commands:
    py app.py or python app.py
 
 ## Usage Guidelines
