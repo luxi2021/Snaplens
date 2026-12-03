@@ -23,6 +23,8 @@ Snaplens fixes this. It allows engineers to capture cryptographic snapshots of c
 - **Flask-WTF:** Used to handle form generation and built-in CSRF protection.
 
 ## Project Structure
+
+```text
 snaplens/
 ├── app.py              # Application factory and main route definitions
 ├── auth.py             # Authentication blueprint and RBAC decorators
@@ -33,8 +35,7 @@ snaplens/
 ├── templates/          # Jinja2 HTML templates (login, dashboard)
 ├── static/             # CSS and logo assets
 └── snaplens.db         # SQLite database (generated on first run)
-
-
+```
 
 ## Setup and Installation
 
