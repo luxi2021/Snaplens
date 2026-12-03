@@ -41,25 +41,27 @@ snaplens/
 
 To run Snaplens locally, follow these steps:
 
-1. **Clone the repository:**   
+1. **Clone the repository:**
+   
       git clone https://github.com/luxi2021/snaplens.git
       cd snaplens
-2. **Create an active virtual environment:**
-     Windows
+3. **Create an active virtual environment:**
+   
+     In Windows Powershell,
      python -m venv .venv
      .venv\Scripts\activate
 
-     Linux/Mac
+     In Linux/Mac,
      python3 -m venv .venv
      source .venv/bin/activate
 
-3. **Install dependencies**
+5. **Install dependencies**
     pip install -r requirements.txt
 
-4. **Initialise DB**
+6. **Initialise DB**
      python -c "import testdb; testdb.init_db(); testdb._default_users()"
 
-5. **To run application**
+7. **To run application**
    py app.py or python app.py
 
 ## Usage Guidelines
