@@ -35,6 +35,7 @@ snaplens/
 └── snaplens.db         # SQLite database (generated on first run)
 
 
+
 ## Setup and Installation
 
 To run Snaplens locally, follow these steps:
